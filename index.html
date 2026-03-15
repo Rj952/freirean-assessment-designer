@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Freirean Assessment Designer — Dr. Rohan Jowallah</title>
+<meta name="description" content="Design AI-integrated assessments through the lens of liberation pedagogy. Features CRAFT, ACRE & CARE frameworks by Dr. Rohan Jowallah (2025).">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Mono&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0F1A1A;color:#E8E4DC;font-family:'DM Sans',sans-serif}
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:#0F1A1A}
+::-webkit-scrollbar-thumb{background:#1E3232;border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:#2D8B8B}
+input,textarea,select{font-family:'DM Sans',sans-serif}
+button{font-family:'DM Sans',sans-serif}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideDown{from{opacity:0;max-height:0}to{opacity:1;max-height:2000px}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.7}}
+.fade-in{animation:fadeIn 0.4s ease-out}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef,useCallback,createElement:h} = React;
+
+const C = {
+  bg:"#0F1A1A",sf:"#162424",sl:"#1E3232",tl:"#2D8B8B",tb:"#3AAFAF",
+  am:"#D4A035",al:"#F0C866",cr:"#FFF8E7",pp:"#7B52AB",pl:"#A87FD4",
+  tx:"#E8E4DC",tm:"#9A9590",ac:"#E85D4A",gn:"#6BBF6B"
+};
+
+const pColors = {
+  Conscientization:"#3AAFAF",Dialogue:"#D4A035",Praxis:"#E85D4A",
+  "Problem-Posing":"#7B52AB",Humanisation:"#6BBF6B"
+};
+
+const frameworks = {
+  CRAFT:{
+    title:"CRAFT Framework",subtitle:"Structuring AI Interactions as Freirean Dialogues",
+    description:"Jowallah's (2025) CRAFT framework teaches students to construct AI interactions as intentional, critical, dialogic acts — not passive queries.",
+    items:[
+      {letter:"C",name:"Context",purpose:"Ground the AI interaction in the specific disciplinary and cultural context of the assignment.",example:'"I am a postcolonial literature student analysing how Caribbean authors rewrite colonial narratives."',freirean:"Situated learning begins from the learner's lived reality"},
+      {letter:"R",name:"Role",purpose:"Assign the AI a role that serves inquiry rather than authority — a dialogue partner, not a knowledge bank.",example:'"Act as a critical thinking partner who challenges my assumptions and asks Socratic questions."',freirean:"Problem-posing education rejects the teacher-as-authority model"},
+      {letter:"A",name:"Action",purpose:"Specify what the AI should do — generate, analyse, compare, question — in service of the student's own critical inquiry.",example:'"Help me identify three assumptions in my argument about Chinua Achebe\'s narrative strategy."',freirean:"Students direct their own inquiry as co-investigators"},
+      {letter:"F",name:"Format",purpose:"Define the output format to ensure it serves the assessment's dialogic and reflective goals.",example:'"Present your response as a series of questions I should consider, not as definitive answers."',freirean:"Knowledge is co-constructed through questions, not deposited as answers"},
+      {letter:"T",name:"Threshold",purpose:"Set quality and ethical boundaries that align with Freirean values of equity, accuracy, and critical consciousness.",example:'"Ensure your suggestions draw on diverse scholarly voices, not only Western canonical sources."',freirean:"Liberation pedagogy demands we challenge whose knowledge counts"},
+    ]
+  },
+  ACRE:{
+    title:"ACRE Framework",subtitle:"Critically Evaluating Every AI Output",
+    description:"ACRE transforms students from passive consumers of AI-generated content into critical evaluators — developing the capacities for critical consciousness Freire identified as essential to humanisation.",
+    items:[
+      {letter:"A",name:"Accuracy",question:"Is the AI output factually correct? Does it fabricate sources, misrepresent arguments, or present speculation as fact?",freirean:"Conscientization demands truth. Uncritically accepting inaccurate AI outputs replicates the naïve consciousness Freire warned against."},
+      {letter:"C",name:"Completeness",question:"Does the AI output represent the full complexity of the topic, or does it flatten nuance, omit dissenting perspectives, or oversimplify?",freirean:"Problem-posing education requires engaging with complexity."},
+      {letter:"R",name:"Relevance",question:"Is the AI output relevant to the student's specific inquiry and cultural context, or is it generic and decontextualised?",freirean:"Freire insists education must begin from the learner's lived reality."},
+      {letter:"E",name:"Equity",question:"Whose perspectives does the AI output centre? Whose are marginalised or absent? Does it reproduce dominant cultural assumptions?",freirean:"Liberation pedagogy demands we challenge whose knowledge counts."},
+    ]
+  },
+  CARE:{
+    title:"CARE Framework",subtitle:"A Process for Assessment Redesign",
+    description:"Drawing on Jowallah's (2025) CARE framework, educators can systematically audit and redesign assessments through a Freirean lens.",
+    items:[
+      {letter:"C",name:"Consider",action:"Examine your current assessment critically. Who benefits? Whose knowledge is validated? Does it invite dialogue or enforce silence?"},
+      {letter:"A",name:"Analyze",action:"Investigate the power dynamics. Consider language, cultural context, accessibility, and assumptions about 'quality.'"},
+      {letter:"R",name:"Reflect",action:"Engage in genuine dialogue with students and colleagues about what assessment could look like."},
+      {letter:"E",name:"Evaluate",action:"Redesign and pilot. Collect feedback with attention to equity. Iterate. This is praxis."},
+    ]
+  }
+};
+
+const examples = [
+  {id:1,title:"The Counter-Narrative Portfolio",discipline:"Literature / Postcolonial Studies",icon:"📚",description:"Students select three canonical literary texts and produce a portfolio of counter-narratives — creative and critical responses that retell, challenge, or complicate the dominant narratives within those texts.",assessment:"Co-evaluated through a collaboratively developed rubric. Students present portfolios in dialogue circles for formative peer feedback.",ai:'Students use AI (via CRAFT) as a critical dialogue partner: prompting AI to identify dominant narrative assumptions, then evaluating outputs using ACRE.',principles:["Conscientization","Dialogue","Praxis","Problem-Posing"]},
+  {id:2,title:"The Community Oral History Project",discipline:"History / Public History",icon:"🎙️",description:"Students partner with a local community organisation to conduct oral history interviews with historically underrepresented community members.",assessment:"Assessed in stages: project proposal, fieldwork documentation, digital archive, public presentation, and reflective journal.",ai:"AI identifies gaps in existing historical records. Students apply ACRE to evaluate whether AI reflects only dominant historiography.",principles:["Praxis","Dialogue","Humanisation","Problem-Posing"]},
+  {id:3,title:"The Philosophical Dialogue Performance",discipline:"Philosophy / Ethics",icon:"🎭",description:"Students work in pairs to design and perform a live philosophical dialogue on a contemporary ethical dilemma.",assessment:"Preparatory essay, dialogue performance, and post-performance reflection on how embodying a position deepened understanding.",ai:'Students use AI to steelman opposing positions via CRAFT. ACRE checks accuracy of philosophical traditions.',principles:["Dialogue","Conscientization","Praxis","Humanisation"]},
+  {id:4,title:"The Curatorial Manifesto and Exhibition",discipline:"Art History / Museum Studies",icon:"🖼️",description:"Students curate an exhibition around a social justice theme, producing a curatorial manifesto, critical wall labels, and an accessibility plan.",assessment:"Manifesto coherence, interpretive label quality, accessibility plan, exhibition design. Gallery walk with structured dialogue cards.",ai:'AI researches underrepresented artists (ACRE evaluates canonical bias). Manifesto includes \"AI, Bias, and the Museum\" section.',principles:["Conscientization","Problem-Posing","Praxis","Dialogue"]},
+  {id:5,title:"The Multilingual Translation and Commentary",discipline:"Modern Languages / Translation Studies",icon:"🌍",description:"Students produce two translations of a literary or political text with a critical commentary on translation as power.",assessment:"Translation quality, commentary sophistication, awareness of translation as power. Workshop for peer feedback.",ai:"AI is the direct object of analysis. Students generate AI translations, then analyse where AI flattens cultural nuance.",principles:["Conscientization","Dialogue","Praxis","Humanisation"]},
+  {id:6,title:"The Social Justice Podcast Series",discipline:"Cultural Studies / Sociology",icon:"🎧",description:"A three-episode podcast examining a social justice issue through cultural theory, incorporating primary research.",assessment:"Co-developed criteria: theoretical depth, research ethics, production quality, accessibility, reflective authenticity.",ai:'AI generates interview questions via CRAFT. An assessed \"AI Transparency Report\" documents every interaction and ACRE evaluation.',principles:["Problem-Posing","Dialogue","Praxis","Conscientization"]},
+  {id:7,title:"The Participatory Theatre Script",discipline:"Theatre Studies / Drama",icon:"🎪",description:"Drawing on Boal's Theatre of the Oppressed, students write and perform participatory theatre.",assessment:"Script, performance, post-performance essay, group process journal.",ai:"AI generates initial scenario drafts that students critically dismantle for stereotypes and flattened lived experience.",principles:["Praxis","Dialogue","Humanisation","Problem-Posing"]},
+  {id:8,title:"The Critical AI Audit",discipline:"Digital Humanities / Media Studies",icon:"🔍",description:"Students select an AI educational tool and conduct a critical audit examining assumptions, biases, and equity implications.",assessment:"Audit rigour, critical analysis depth, infographic accessibility, concrete recommendations. Symposium with Q&A.",ai:"AI is the central object of Freirean inquiry. ACRE serves as the audit methodology itself.",principles:["Conscientization","Problem-Posing","Praxis","Dialogue"]},
+  {id:9,title:"The Decolonial Syllabus Redesign",discipline:"Education Studies / Interdisciplinary",icon:"📝",description:"Students critically analyse an Arts and Humanities syllabus, then redesign it to be inclusive, decolonial, and dialogic.",assessment:"Critical analysis depth, syllabus coherence, justifications grounded in Freirean and decolonial theory.",ai:'AI surfaces Global South scholarship via CRAFT. ACRE checks for real scholars and genuine diversity.',principles:["Conscientization","Problem-Posing","Praxis","Dialogue"]},
+  {id:10,title:"The Zine of Resistance",discipline:"Creative Writing / Visual Culture",icon:"✊",description:"Students research a social movement and produce a zine combining original creative writing, visual art, and critical analysis.",assessment:"Creative-critical integration, research depth, visual and textual quality. Class exhibition and exchange.",ai:'AI image generation creates initial visuals that students critically analyse. Zine includes a \"Made by Humans\" manifesto.',principles:["Praxis","Conscientization","Humanisation","Dialogue"]},
+  {id:11,title:"The Ethical Case Study Tribunal",discipline:"Religious Studies / Moral Philosophy",icon:"⚖️",description:"Teams prepare and present cases from multiple stakeholder perspectives on a complex ethical dilemma before a tribunal.",assessment:"Position papers, tribunal performance, reflective analysis. Deliberative process valued over outcome.",ai:"AI researches unfamiliar stakeholder positions via CRAFT. ACRE checks representation of marginalised perspectives.",principles:["Dialogue","Conscientization","Humanisation","Problem-Posing"]},
+  {id:12,title:"The Living Research Journal",discipline:"Interdisciplinary / Research Methods",icon:"📓",description:"A semester-long multimodal journal documenting evolving research questions, methodological choices, and transformation.",assessment:"Submitted at three formative points and once summatively. Co-designed rubric rewards honesty and growth.",ai:'A dedicated \"AI Dialogue Thread\" runs throughout the semester with structured CRAFT interactions and ACRE evaluations.',principles:["Conscientization","Dialogue","Praxis","Humanisation"]}
+];
+
+const disciplines = ["Literature / Postcolonial Studies","History / Public History","Philosophy / Ethics","Art History / Museum Studies","Modern Languages / Translation Studies","Cultural Studies / Sociology","Theatre Studies / Drama","Digital Humanities / Media Studies","Education Studies / Interdisciplinary","Creative Writing / Visual Culture","Religious Studies / Moral Philosophy","Interdisciplinary / Research Methods","Computer Science / Data Ethics","Psychology / Cognitive Science","Political Science","Environmental Studies","Music / Ethnomusicology","Anthropology","Journalism / Media","Health & Social Care","Business Ethics","Other"];
+
+const assessmentTypes = [
+  {value:"portfolio",label:"Portfolio",icon:"📁"},{value:"oral-history",label:"Oral History / Community Project",icon:"🎙️"},
+  {value:"dialogue",label:"Dialogue / Performance",icon:"🎭"},{value:"exhibition",label:"Exhibition / Manifesto",icon:"🖼️"},
+  {value:"translation",label:"Translation & Commentary",icon:"🌍"},{value:"podcast",label:"Podcast / Media",icon:"🎧"},
+  {value:"theatre",label:"Participatory Theatre",icon:"🎪"},{value:"audit",label:"Critical AI Audit",icon:"🔍"},
+  {value:"redesign",label:"Syllabus Redesign",icon:"📝"},{value:"zine",label:"Zine / Creative",icon:"✊"},
+  {value:"tribunal",label:"Case Study / Tribunal",icon:"⚖️"},{value:"journal",label:"Research Journal",icon:"📓"},
+  {value:"essay",label:"Essay / Paper",icon:"📄"},{value:"presentation",label:"Presentation",icon:"📊"},
+  {value:"group",label:"Group Project",icon:"👥"},{value:"other",label:"Other / Custom",icon:"✨"}
+];
+
+const levels = ["Undergraduate (First Year)","Undergraduate (Second Year)","Undergraduate (Final Year)","Postgraduate (Master's)","Postgraduate (Doctoral)","Professional Development","Community / Adult Education"];
+
+// ---- Generate Word Doc ----
+function generateDoc(a) {
+  const now = new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${a.title||"Freirean Assessment"}</title>
+<style>@import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;600;700&display=swap');
+body{font-family:'Libre Baskerville',Georgia,serif;max-width:800px;margin:40px auto;padding:20px 40px;color:#1a1a1a;line-height:1.8}
+h1{font-size:24px;color:#0F1A1A;border-bottom:3px solid #2D8B8B;padding-bottom:12px}
+h2{font-size:18px;color:#2D8B8B;margin-top:28px;border-left:4px solid #D4A035;padding-left:12px}
+h3{font-size:15px;color:#7B52AB;margin-top:20px}
+.meta{font-family:'DM Sans',sans-serif;font-size:13px;color:#666;margin-bottom:20px}
+.fw-box{background:#f0fafa;border:1px solid #2D8B8B33;border-radius:8px;padding:20px;margin:16px 0}
+.fw-box h3{color:#2D8B8B;margin-top:0}
+.step{display:flex;gap:12px;margin:10px 0;padding:12px;background:#fafafa;border-radius:6px;border-left:3px solid #D4A035}
+.step-l{background:linear-gradient(135deg,#2D8B8B,#3AAFAF);color:white;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}
+.pt{display:inline-block;padding:3px 12px;border-radius:20px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;margin:2px 4px}
+.rt{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}
+.rt th,.rt td{border:1px solid #ddd;padding:10px;text-align:left}
+.rt th{background:#2D8B8B;color:white;font-family:'DM Sans',sans-serif}
+.rt tr:nth-child(even){background:#f9f9f9}
+.ft{text-align:center;margin-top:40px;padding-top:16px;border-top:2px solid #eee;font-family:'DM Sans',sans-serif;font-size:12px;color:#999}
+.acre-box{background:#f5f0fa;border:1px solid #7B52AB33;border-radius:8px;padding:20px;margin:16px 0}
+.acre-box h3{color:#7B52AB;margin-top:0}
+.hl{background:#FFF8E7;border-left:4px solid #D4A035;padding:12px 16px;margin:16px 0;font-style:italic}
+</style></head><body>
+<h1>${a.title||"Freirean AI-Integrated Assessment"}</h1>
+<div class="meta"><strong>Discipline:</strong> ${a.discipline||"Arts & Humanities"} | <strong>Level:</strong> ${a.level||"Undergraduate"} | <strong>Date:</strong> ${now}<br><strong>Designer:</strong> ${a.designerName||"Educator"} | <strong>Freirean Principles:</strong> ${(a.principles||[]).join(" \u00B7 ")}</div>
+<div class="hl">\"Education either functions as an instrument which is used to facilitate integration of the younger generation into the logic of the present system and bring about conformity or it becomes the practice of freedom.\" \u2014 Paulo Freire</div>
+<h2>Assignment Description</h2><p>${a.description||"No description provided."}</p>
+<h2>Learning Outcomes</h2><p>${a.learningOutcomes||"Students will develop critical consciousness regarding AI's role in knowledge production while demonstrating mastery of disciplinary content."}</p>
+<h2>Assessment Design</h2><p>${a.assessmentDesign||"Assessment will be co-evaluated using collaboratively developed criteria."}</p>
+<h2>Freirean Principles</h2><p>${(a.principles||[]).map(p=>'<span class="pt" style="background:'+pColors[p]+'22;color:'+pColors[p]+';border:1px solid '+pColors[p]+'44">'+p+'</span>').join(" ")}</p>
+${a.principlesRationale?'<p>'+a.principlesRationale+'</p>':''}
+<div class="fw-box"><h3>CRAFT Framework \u2014 Structuring Student-AI Dialogue</h3>
+${[["C","Context",a.craftContext||"Ground the interaction in disciplinary and cultural context"],["R","Role",a.craftRole||"Assign AI a role that serves inquiry rather than authority"],["A","Action",a.craftAction||"Specify what AI should do in service of critical inquiry"],["F","Format",a.craftFormat||"Define output format to serve dialogic goals"],["T","Threshold",a.craftThreshold||"Set quality and ethical boundaries"]].map(([l,n,d])=>'<div class="step"><div class="step-l">'+l+'</div><div><strong>'+n+':</strong> '+d+'</div></div>').join("")}
+</div>
+<div class="acre-box"><h3>ACRE Framework \u2014 Evaluating AI Outputs</h3>
+${[["A","Accuracy",a.acreAccuracy||"Verify factual correctness; identify fabrications"],["C","Completeness",a.acreCompleteness||"Check for flattened nuance or omitted perspectives"],["R","Relevance",a.acreRelevance||"Assess contextual relevance vs. generic output"],["E","Equity",a.acreEquity||"Examine whose perspectives are centred or marginalised"]].map(([l,n,d])=>'<div class="step"><div class="step-l" style="background:linear-gradient(135deg,#7B52AB,#A87FD4)">'+l+'</div><div><strong>'+n+':</strong> '+d+'</div></div>').join("")}
+</div>
+<h2>AI Integration Strategy</h2><p>${a.aiIntegration||"AI will serve as a dialogue partner for critical inquiry."}</p>
+<h2>AI Transparency Requirements</h2><p>${a.aiTransparency||"Students must submit an AI Transparency Report documenting all interactions, CRAFT prompts, ACRE evaluations, and reflective commentary."}</p>
+<h2>Assessment Rubric</h2>
+<table class="rt"><tr><th>Criterion</th><th>Excellent (A)</th><th>Proficient (B)</th><th>Developing (C)</th><th>Beginning (D)</th></tr>
+${(a.rubricCriteria||[{name:"Critical Engagement",excellent:"Demonstrates sophisticated critical consciousness",proficient:"Shows consistent critical awareness",developing:"Some critical engagement but surface-level",beginning:"Minimal critical thinking"},{name:"AI Integration (CRAFT)",excellent:"Masterful CRAFT usage with deep dialogic understanding",proficient:"Effective CRAFT usage with clear intentionality",developing:"Basic CRAFT usage; prompts lack sophistication",beginning:"Minimal CRAFT application"},{name:"AI Evaluation (ACRE)",excellent:"Rigorous ACRE evaluation revealing nuanced understanding",proficient:"Thorough ACRE evaluation with clear awareness",developing:"Partial ACRE evaluation",beginning:"Superficial or absent ACRE evaluation"},{name:"Disciplinary Knowledge",excellent:"Exceptional mastery; integrates diverse sources",proficient:"Strong understanding with good sources",developing:"Adequate but limited scope",beginning:"Insufficient grounding"},{name:"Freirean Praxis",excellent:"Powerful integration of reflection and action",proficient:"Clear connection between reflection and action",developing:"Some reflection but limited insight",beginning:"Reflection and action disconnected"}]).map(c=>'<tr><td><strong>'+c.name+'</strong></td><td>'+c.excellent+'</td><td>'+c.proficient+'</td><td>'+c.developing+'</td><td>'+c.beginning+'</td></tr>').join("")}
+</table>
+<h2>Submission Requirements</h2><p>${a.submissionReqs||"1. Main assignment deliverable<br>2. AI Interaction Log (all CRAFT prompts and AI responses)<br>3. ACRE Evaluation Report<br>4. Reflective Commentary (500-750 words)"}</p>
+<h2>CARE Framework \u2014 Design Rationale</h2>
+<div class="fw-box">
+<p><strong>Consider:</strong> ${a.careConsider||"This assessment invites dialogue rather than enforcing silence."}</p>
+<p><strong>Analyze:</strong> ${a.careAnalyze||"Power dynamics, cultural context, and accessibility were examined."}</p>
+<p><strong>Reflect:</strong> ${a.careReflect||"Space is provided for students to voice their understanding of AI's role."}</p>
+<p><strong>Evaluate:</strong> ${a.careEvaluate||"This assessment will be piloted and iteratively redesigned through praxis."}</p>
+</div>
+<div class="ft"><p><strong>Designed using the Freirean Assessment Designer</strong></p><p>Dr. Rohan Jowallah (2025) \u00B7 CRAFT, ACRE & CARE Frameworks</p><p>CC BY-NC-SA 4.0</p></div>
+</body></html>`;
+}
+
+// ---- Styles ----
+const iSt={width:"100%",padding:"12px 16px",borderRadius:10,border:"1px solid "+C.sl,background:C.bg,color:C.cr,fontSize:14,fontFamily:"'DM Sans',sans-serif",outline:"none",boxSizing:"border-box",transition:"border-color 0.2s"};
+const tSt={...iSt,minHeight:100,resize:"vertical",lineHeight:1.6};
+const lSt={fontFamily:"'DM Sans',sans-serif",color:C.al,fontSize:13,fontWeight:600,display:"block",marginBottom:6,letterSpacing:0.3};
+const bp={background:`linear-gradient(135deg,${C.tl},${C.tb})`,color:C.cr,border:"none",padding:"12px 28px",borderRadius:10,fontSize:15,fontWeight:600,cursor:"pointer",fontFamily:"'DM Sans',sans-serif",transition:"all 0.3s"};
+const bs={background:"transparent",color:C.tb,border:`1px solid ${C.tl}`,padding:"12px 28px",borderRadius:10,fontSize:15,fontWeight:600,cursor:"pointer",fontFamily:"'DM Sans',sans-serif",transition:"all 0.3s"};
+
+// ---- Auth ----
+function AuthScreen({onLogin}) {
+  const [isLogin,setIsLogin]=useState(true);
+  const [form,setForm]=useState({name:"",email:"",password:"",institution:"",role:""});
+  const [error,setError]=useState("");
+  const handleSubmit=(e)=>{
+    e.preventDefault();setError("");
+    if(!form.email||!form.password){setError("Please fill in all required fields.");return}
+    if(!isLogin&&!form.name){setError("Please enter your full name.");return}
+    if(!form.email.includes("@")){setError("Please enter a valid email address.");return}
+    if(form.password.length<6){setError("Password must be at least 6 characters.");return}
+    onLogin({name:form.name||form.email.split("@")[0],email:form.email,institution:form.institution,role:form.role});
+  };
+  return (
+    <div style={{background:C.bg,minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
+      <div style={{width:"100%",maxWidth:480}} className="fade-in">
+        <div style={{textAlign:"center",marginBottom:40}}>
+          <div style={{width:64,height:64,borderRadius:16,margin:"0 auto 16px",background:`linear-gradient(135deg,${C.tl},${C.am})`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:28}}>✦</div>
+          <h1 style={{fontFamily:"'Libre Baskerville',serif",fontSize:26,color:C.cr,margin:"0 0 8px"}}>Freirean Assessment Designer</h1>
+          <p style={{fontSize:14,color:C.tm,margin:0,lineHeight:1.6}}>Design AI-integrated assessments through the lens of liberation pedagogy</p>
+          <p style={{fontFamily:"'Libre Baskerville',serif",fontSize:12,color:C.tm,margin:"8px 0 0",fontStyle:"italic"}}>Dr. Rohan Jowallah (2025) \u00B7 CRAFT \u00B7 ACRE \u00B7 CARE</p>
+        </div>
+        <div style={{background:C.sf,borderRadius:20,padding:"36px 32px",border:`1px solid ${C.sl}`,boxShadow:`0 20px 60px ${C.bg}88`}}>
+          <div style={{display:"flex",marginBottom:28,borderRadius:10,overflow:"hidden",border:`1px solid ${C.sl}`}}>
+            {["Sign In","Register"].map((t,i)=>(
+              <button key={t} onClick={()=>{setIsLogin(i===0);setError("")}} style={{flex:1,padding:"11px 0",border:"none",cursor:"pointer",background:(i===0?isLogin:!isLogin)?C.tl:"transparent",color:(i===0?isLogin:!isLogin)?C.cr:C.tm,fontSize:14,fontWeight:600,transition:"all 0.3s"}}>{t}</button>
+            ))}
+          </div>
+          <form onSubmit={handleSubmit}>
+            {!isLogin&&(<>
+              <label style={lSt}>Full Name *</label>
+              <input style={iSt} value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Dr. Jane Smith" />
+              <div style={{height:16}} />
+              <label style={lSt}>Institution</label>
+              <input style={iSt} value={form.institution} onChange={e=>setForm({...form,institution:e.target.value})} placeholder="University of the West Indies" />
+              <div style={{height:16}} />
+              <label style={lSt}>Role</label>
+              <select style={{...iSt,cursor:"pointer"}} value={form.role} onChange={e=>setForm({...form,role:e.target.value})}>
+                <option value="">Select your role...</option>
+                <option value="faculty">Faculty / Lecturer</option>
+                <option value="instructional-designer">Instructional Designer</option>
+                <option value="administrator">Administrator</option>
+                <option value="graduate-student">Graduate Student / TA</option>
+                <option value="researcher">Researcher</option>
+                <option value="other">Other</option>
+              </select>
+              <div style={{height:16}} />
+            </>)}
+            <label style={lSt}>Email Address *</label>
+            <input style={iSt} type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="you@university.edu" />
+            <div style={{height:16}} />
+            <label style={lSt}>Password *</label>
+            <input style={iSt} type="password" value={form.password} onChange={e=>setForm({...form,password:e.target.value})} placeholder="Min. 6 characters" />
+            {error&&<div style={{marginTop:16,padding:"10px 14px",borderRadius:8,background:C.ac+"22",border:`1px solid ${C.ac}44`,color:C.ac,fontSize:13}}>{error}</div>}
+            <button type="submit" style={{...bp,width:"100%",marginTop:24,padding:"14px 0"}}>{isLogin?"Sign In":"Create Account"}</button>
+          </form>
+          <p style={{fontSize:12,color:C.tm,textAlign:"center",margin:"20px 0 0",lineHeight:1.6}}>{isLogin?"New here? Click Register above.":"Join a community of educators committed to liberation pedagogy."}</p>
+        </div>
+        <p style={{fontSize:11,color:C.tm,textAlign:"center",margin:"24px 0 0",lineHeight:1.6}}>Based on Jowallah, R. (2025). <em>AI, Pedagogy and Inclusion</em><br/>CC BY-NC-SA 4.0</p>
+      </div>
+    </div>
+  );
+}
+
+// ---- Step Indicator ----
+function StepInd({steps,current}) {
+  return (
+    <div style={{display:"flex",alignItems:"center",gap:0,marginBottom:32,overflowX:"auto",paddingBottom:8}}>
+      {steps.map((s,i)=>(
+        <div key={i} style={{display:"flex",alignItems:"center"}}>
+          <div style={{display:"flex",flexDirection:"column",alignItems:"center",minWidth:72}}>
+            <div style={{width:34,height:34,borderRadius:"50%",background:i<current?C.gn:i===current?`linear-gradient(135deg,${C.tl},${C.tb})`:C.sl,color:i<=current?C.cr:C.tm,display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:700,border:i===current?`2px solid ${C.al}`:"none",transition:"all 0.3s"}}>{i<current?"✓":i+1}</div>
+            <span style={{fontSize:10,color:i===current?C.cr:C.tm,marginTop:4,textAlign:"center",fontWeight:i===current?700:400}}>{s}</span>
+          </div>
+          {i<steps.length-1&&<div style={{width:32,height:2,background:i<current?C.gn:C.sl,margin:"0 2px",marginBottom:18}} />}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ---- Assignment Designer ----
+function Designer({user,onBack,template}) {
+  const ws=["Basics","CRAFT","ACRE","AI Strategy","Rubric","Review"];
+  const [step,setStep]=useState(0);
+  const [a,setA]=useState({
+    title:template?.title||"",discipline:template?.discipline||"",level:"",
+    description:template?.description||"",learningOutcomes:"",assessmentDesign:template?.assessment||"",
+    principles:template?.principles||[],principlesRationale:"",
+    craftContext:"",craftRole:"",craftAction:"",craftFormat:"",craftThreshold:"",
+    acreAccuracy:"",acreCompleteness:"",acreRelevance:"",acreEquity:"",
+    aiIntegration:template?.ai||"",aiTransparency:"",submissionReqs:"",
+    rubricCriteria:[
+      {name:"Critical Engagement",excellent:"",proficient:"",developing:"",beginning:""},
+      {name:"AI Integration (CRAFT)",excellent:"",proficient:"",developing:"",beginning:""},
+      {name:"AI Evaluation (ACRE)",excellent:"",proficient:"",developing:"",beginning:""},
+      {name:"Disciplinary Knowledge",excellent:"",proficient:"",developing:"",beginning:""},
+      {name:"Freirean Praxis",excellent:"",proficient:"",developing:"",beginning:""}
+    ],
+    careConsider:"",careAnalyze:"",careReflect:"",careEvaluate:"",
+    designerName:user?.name||""
+  });
+
+  const u=(f,v)=>setA(p=>({...p,[f]:v}));
+  const tp=(p)=>setA(prev=>({...prev,principles:prev.principles.includes(p)?prev.principles.filter(x=>x!==p):[...prev.principles,p]}));
+  const urc=(idx,f,v)=>setA(prev=>{const c=[...prev.rubricCriteria];c[idx]={...c[idx],[f]:v};return{...prev,rubricCriteria:c}});
+  const addR=()=>setA(prev=>({...prev,rubricCriteria:[...prev.rubricCriteria,{name:"",excellent:"",proficient:"",developing:"",beginning:""}]}));
+  const rmR=(idx)=>setA(prev=>({...prev,rubricCriteria:prev.rubricCriteria.filter((_,i)=>i!==idx)}));
+
+  const download=(type)=>{
+    const html=generateDoc(a);
+    const blob=new Blob([html],{type:type==="doc"?"application/msword":"text/html"});
+    const url=URL.createObjectURL(blob);
+    const el=document.createElement("a");
+    el.href=url;el.download=(a.title||"freirean-assessment").replace(/\s+/g,"-").toLowerCase()+"."+(type==="doc"?"doc":"html");
+    document.body.appendChild(el);el.click();document.body.removeChild(el);URL.revokeObjectURL(url);
+  };
+
+  const canGo=()=>{if(step===0)return a.title&&a.discipline&&a.description;return true};
+
+  return (
+    <div className="fade-in">
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:24,flexWrap:"wrap",gap:12}}>
+        <div>
+          <h2 style={{fontFamily:"'Libre Baskerville',serif",fontSize:24,color:C.cr,margin:"0 0 4px"}}>Assignment Designer</h2>
+          <p style={{fontSize:13,color:C.tm,margin:0}}>Build a Freirean AI-integrated assessment step by step</p>
+        </div>
+        <button onClick={onBack} style={bs}>← Back</button>
+      </div>
+      <StepInd steps={ws} current={step} />
+
+      <div style={{background:C.sf,borderRadius:20,padding:"32px 24px",border:`1px solid ${C.sl}`,marginBottom:24}}>
+
+        {step===0&&(<div>
+          <h3 style={{fontFamily:"'Libre Baskerville',serif",color:C.al,fontSize:20,margin:"0 0 24px"}}>Assignment Foundations</h3>
+          <label style={lSt}>Assignment Title *</label>
+          <input style={iSt} value={a.title} onChange={e=>u("title",e.target.value)} placeholder="e.g., The Counter-Narrative Portfolio" />
+          <div style={{height:18}} />
+          <label style={lSt}>Discipline *</label>
+          <select style={{...iSt,cursor:"pointer"}} value={a.discipline} onChange={e=>u("discipline",e.target.value)}>
+            <option value="">Select discipline...</option>
+            {disciplines.map(d=><option key={d} value={d}>{d}</option>)}
+          </select>
+          <div style={{height:18}} />
+          <label style={lSt}>Education Level</label>
+          <select style={{...iSt,cursor:"pointer"}} value={a.level} onChange={e=>u("level",e.target.value)}>
+            <option value="">Select level...</option>
+            {levels.map(l=><option key={l} value={l}>{l}</option>)}
+          </select>
+          <div style={{height:18}} />
+          <label style={lSt}>Assessment Type</label>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(170px,1fr))",gap:8}}>
+            {assessmentTypes.map(at=>(
+              <button key={at.value} onClick={()=>u("assessmentType",at.value)} style={{background:a.assessmentType===at.value?C.tl+"33":C.bg,border:`1px solid ${a.assessmentType===at.value?C.tl:C.sl}`,borderRadius:10,padding:"10px 12px",cursor:"pointer",textAlign:"left",display:"flex",alignItems:"center",gap:8,transition:"all 0.2s"}}>
+                <span style={{fontSize:18}}>{at.icon}</span>
+                <span style={{fontSize:12,color:a.assessmentType===at.value?C.cr:C.tm,fontWeight:500}}>{at.label}</span>
+              </button>
+            ))}
+          </div>
+          <div style={{height:18}} />
+          <label style={lSt}>Assignment Description *</label>
+          <textarea style={tSt} value={a.description} onChange={e=>u("description",e.target.value)} placeholder="Describe the assignment in detail..." />
+          <div style={{height:18}} />
+          <label style={lSt}>Learning Outcomes</label>
+          <textarea style={tSt} value={a.learningOutcomes} onChange={e=>u("learningOutcomes",e.target.value)} placeholder="What will students know, understand, or be able to do?" />
+          <div style={{height:18}} />
+          <label style={lSt}>Assessment Design & Evaluation</label>
+          <textarea style={tSt} value={a.assessmentDesign} onChange={e=>u("assessmentDesign",e.target.value)} placeholder="How will this be assessed? Consider co-developed rubrics, dialogue circles..." />
+          <div style={{height:18}} />
+          <label style={lSt}>Freirean Principles</label>
+          <div style={{display:"flex",flexWrap:"wrap",gap:10,marginTop:4}}>
+            {Object.entries(pColors).map(([name,color])=>(
+              <button key={name} onClick={()=>tp(name)} style={{background:a.principles.includes(name)?color+"33":"transparent",color:a.principles.includes(name)?color:C.tm,border:`2px solid ${a.principles.includes(name)?color:C.sl}`,padding:"8px 16px",borderRadius:24,fontSize:13,cursor:"pointer",fontWeight:600,transition:"all 0.2s"}}>{a.principles.includes(name)?"✓ ":""}{name}</button>
+            ))}
+          </div>
+          <div style={{height:12}} />
+          <textarea style={{...tSt,minHeight:60}} value={a.principlesRationale} onChange={e=>u("principlesRationale",e.target.value)} placeholder="Why these principles? How do they shape the assessment?" />
+        </div>)}
+
+        {step===1&&(<div>
+          <h3 style={{fontFamily:"'Libre Baskerville',serif",color:C.al,fontSize:20,margin:"0 0 8px"}}>CRAFT Framework — Student AI Dialogue</h3>
+          <p style={{fontFamily:"'Libre Baskerville',serif",color:C.tm,fontSize:14,lineHeight:1.7,marginBottom:24,fontStyle:"italic",borderLeft:`3px solid ${C.tl}`,paddingLeft:16}}>Define how students should structure their AI interactions. Each element ensures AI serves inquiry, not dependency.</p>
+          {[{l:"C",n:"Context",f:"craftContext",h:"How should students ground their AI interaction?",ex:'e.g., "I am a postcolonial literature student..."'},{l:"R",n:"Role",f:"craftRole",h:"What role should students assign the AI?",ex:'e.g., "Act as a critical thinking partner..."'},{l:"A",n:"Action",f:"craftAction",h:"What actions should students ask AI to perform?",ex:'e.g., "Help me identify three assumptions..."'},{l:"F",n:"Format",f:"craftFormat",h:"How should AI present its output?",ex:'e.g., "Present as questions, not answers."'},{l:"T",n:"Threshold",f:"craftThreshold",h:"What quality and ethical boundaries?",ex:'e.g., "Draw on diverse scholarly voices..."'}].map(item=>(
+            <div key={item.l} style={{marginBottom:18,padding:18,background:C.bg+"66",borderRadius:12,border:`1px solid ${C.sl}`}}>
+              <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:10}}>
+                <div style={{width:38,height:38,borderRadius:10,background:`linear-gradient(135deg,${C.tl},${C.tb})`,display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"'Libre Baskerville',serif",fontSize:17,fontWeight:700,color:C.cr}}>{item.l}</div>
+                <div><label style={{...lSt,margin:0}}>{item.n}</label><p style={{color:C.tm,fontSize:12,margin:0}}>{item.h}</p></div>
+              </div>
+              <textarea style={{...tSt,minHeight:70}} value={a[item.f]} onChange={e=>u(item.f,e.target.value)} placeholder={item.ex} />
+            </div>
+          ))}
+        </div>)}
+
+        {step===2&&(<div>
+          <h3 style={{fontFamily:"'Libre Baskerville',serif",color:C.al,fontSize:20,margin:"0 0 8px"}}>ACRE Framework — AI Output Evaluation</h3>
+          <p style={{fontFamily:"'Libre Baskerville',serif",color:C.tm,fontSize:14,lineHeight:1.7,marginBottom:24,fontStyle:"italic",borderLeft:`3px solid ${C.pp}`,paddingLeft:16}}>Define how students should critically evaluate every AI output.</p>
+          {[{l:"A",n:"Accuracy",f:"acreAccuracy",ph:"How should students verify factual correctness?"},{l:"C",n:"Completeness",f:"acreCompleteness",ph:"How should students assess full complexity?"},{l:"R",n:"Relevance",f:"acreRelevance",ph:"How should students determine contextual relevance?"},{l:"E",n:"Equity",f:"acreEquity",ph:"How should students examine perspective bias?"}].map(item=>(
+            <div key={item.l} style={{marginBottom:18,padding:18,background:C.bg+"66",borderRadius:12,border:`1px solid ${C.sl}`}}>
+              <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:10}}>
+                <div style={{width:38,height:38,borderRadius:10,background:`linear-gradient(135deg,${C.pp},${C.pl})`,display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"'Libre Baskerville',serif",fontSize:17,fontWeight:700,color:C.cr}}>{item.l}</div>
+                <div><label style={{...lSt,margin:0}}>{item.n}</label></div>
+              </div>
+              <textarea style={{...tSt,minHeight:70}} value={a[item.f]} onChange={e=>u(item.f,e.target.value)} placeholder={item.ph} />
+            </div>
+          ))}
+        </div>)}
+
+        {step===3&&(<div>
+          <h3 style={{fontFamily:"'Libre Baskerville',serif",color:C.al,fontSize:20,margin:"0 0 8px"}}>AI Integration & Transparency</h3>
+          <p style={{fontFamily:"'Libre Baskerville',serif",color:C.tm,fontSize:14,lineHeight:1.7,marginBottom:24,fontStyle:"italic",borderLeft:`3px solid ${C.am}`,paddingLeft:16}}>Define the overall strategy. AI should provoke inquiry, not resolve it.</p>
+          <label style={lSt}>AI Integration Strategy</label>
+          <textarea style={{...tSt,minHeight:110}} value={a.aiIntegration} onChange={e=>u("aiIntegration",e.target.value)} placeholder="How will AI serve as a dialogue partner? At which stages? For what purposes?" />
+          <div style={{height:20}} />
+          <label style={lSt}>AI Transparency Requirements</label>
+          <textarea style={{...tSt,minHeight:90}} value={a.aiTransparency} onChange={e=>u("aiTransparency",e.target.value)} placeholder="What must students document about their AI use?" />
+          <div style={{height:20}} />
+          <label style={lSt}>Submission Requirements</label>
+          <textarea style={{...tSt,minHeight:90}} value={a.submissionReqs} onChange={e=>u("submissionReqs",e.target.value)} placeholder="List all deliverables..." />
+          <div style={{height:20}} />
+          <div style={{background:C.tl+"15",borderRadius:12,padding:20,border:`1px solid ${C.tl}33`}}>
+            <h4 style={{color:C.tb,fontSize:14,fontWeight:700,margin:"0 0 12px"}}>CARE Framework — Design Rationale</h4>
+            {[{n:"Consider",f:"careConsider",h:"How did you examine your current assessment?"},{n:"Analyze",f:"careAnalyze",h:"What power dynamics did you investigate?"},{n:"Reflect",f:"careReflect",h:"How will you engage students in dialogue?"},{n:"Evaluate",f:"careEvaluate",h:"How will you pilot and iterate?"}].map(item=>(
+              <div key={item.n} style={{marginBottom:14}}>
+                <label style={{...lSt,color:C.tb}}>{item.n}</label>
+                <p style={{color:C.tm,fontSize:11,margin:"0 0 6px"}}>{item.h}</p>
+                <textarea style={{...tSt,minHeight:55}} value={a[item.f]} onChange={e=>u(item.f,e.target.value)} />
+              </div>
+            ))}
+          </div>
+        </div>)}
+
+        {step===4&&(<div>
+          <h3 style={{fontFamily:"'Libre Baskerville',serif",color:C.al,fontSize:20,margin:"0 0 8px"}}>Rubric Builder</h3>
+          <p style={{color:C.tm,fontSize:13,marginBottom:24,lineHeight:1.6}}>Build a rubric that values critical engagement, AI literacy, and Freirean praxis.</p>
+          {a.rubricCriteria.map((cr,idx)=>(
+            <div key={idx} style={{background:C.bg+"66",borderRadius:12,padding:18,marginBottom:14,border:`1px solid ${C.sl}`}}>
+              <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:10}}>
+                <span style={{color:C.tb,fontSize:13,fontWeight:700}}>Criterion {idx+1}</span>
+                {a.rubricCriteria.length>1&&<button onClick={()=>rmR(idx)} style={{background:"none",border:"none",color:C.ac,cursor:"pointer",fontSize:18,padding:4}}>×</button>}
+              </div>
+              <input style={{...iSt,marginBottom:10}} value={cr.name} onChange={e=>urc(idx,"name",e.target.value)} placeholder="Criterion name" />
+              <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:8}}>
+                {["excellent","proficient","developing","beginning"].map(lv=>(
+                  <div key={lv}>
+                    <label style={{fontSize:11,color:lv==="excellent"?C.gn:lv==="proficient"?C.tb:lv==="developing"?C.am:C.ac,fontWeight:600,textTransform:"uppercase",letterSpacing:0.5}}>{lv}</label>
+                    <textarea style={{...tSt,minHeight:55,fontSize:12}} value={cr[lv]} onChange={e=>urc(idx,lv,e.target.value)} placeholder={`Describe ${lv}...`} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+          <button onClick={addR} style={{...bs,fontSize:13,padding:"10px 20px",borderStyle:"dashed",width:"100%",marginTop:8}}>+ Add Criterion</button>
+        </div>)}
+
+        {step===5&&(<div>
+          <h3 style={{fontFamily:"'Libre Baskerville',serif",color:C.al,fontSize:20,margin:"0 0 20px"}}>Review & Download</h3>
+          <div style={{background:C.bg+"66",borderRadius:12,padding:24,border:`1px solid ${C.sl}`,marginBottom:20}}>
+            <h4 style={{fontFamily:"'Libre Baskerville',serif",color:C.cr,fontSize:18,margin:"0 0 4px"}}>{a.title||"Untitled Assignment"}</h4>
+            <p style={{color:C.tm,fontSize:13,margin:"0 0 16px"}}>{a.discipline} \u00B7 {a.level} \u00B7 By {a.designerName}</p>
+            <div style={{display:"flex",flexWrap:"wrap",gap:8,marginBottom:16}}>
+              {a.principles.map(p=><span key={p} style={{background:(pColors[p]||C.tl)+"22",color:pColors[p]||C.tl,border:"1px solid "+(pColors[p]||C.tl)+"44",padding:"3px 12px",borderRadius:20,fontSize:12,fontWeight:600}}>{p}</span>)}
+            </div>
+            {a.description&&<div style={{marginBottom:14,padding:"14px 18px",borderRadius:10,borderLeft:`4px solid ${C.tl}`,background:C.bg+"44"}}><div style={{color:C.tl,fontSize:12,fontWeight:700,letterSpacing:0.8,marginBottom:6}}>DESCRIPTION</div><p style={{fontFamily:"'Libre Baskerville',serif",color:C.tx,fontSize:14,lineHeight:1.7,margin:0}}>{a.description}</p></div>}
+            {a.aiIntegration&&<div style={{marginBottom:14,padding:"14px 18px",borderRadius:10,borderLeft:`4px solid ${C.pl}`,background:C.pp+"15"}}><div style={{color:C.pl,fontSize:12,fontWeight:700,letterSpacing:0.8,marginBottom:6}}>AI INTEGRATION</div><p style={{fontFamily:"'Libre Baskerville',serif",color:C.tx,fontSize:14,lineHeight:1.7,margin:0}}>{a.aiIntegration}</p></div>}
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginTop:16}}>
+              {[{l:"CRAFT defined",d:a.craftContext||a.craftRole},{l:"ACRE defined",d:a.acreAccuracy||a.acreEquity},{l:"AI strategy",d:a.aiIntegration},{l:"Rubric built",d:a.rubricCriteria.some(c=>c.name&&c.excellent)},{l:"CARE rationale",d:a.careConsider||a.careReflect},{l:"Transparency",d:a.aiTransparency}].map((item,i)=>(
+                <div key={i} style={{display:"flex",alignItems:"center",gap:8,padding:"8px 12px",background:item.d?C.gn+"15":C.sl,borderRadius:8,border:`1px solid ${item.d?C.gn+"33":C.sl}`}}>
+                  <span style={{color:item.d?C.gn:C.tm,fontSize:16}}>{item.d?"✓":"○"}</span>
+                  <span style={{fontSize:12,color:item.d?C.tx:C.tm}}>{item.l}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div style={{display:"flex",gap:12,flexWrap:"wrap"}}>
+            <button onClick={()=>download("doc")} style={{...bp,flex:1,minWidth:200,display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>📄 Download as Word (.doc)</button>
+            <button onClick={()=>download("html")} style={{...bs,flex:1,minWidth:200,display:"flex",alignItems:"center",justifyContent:"center",gap:8}}>🌐 Download as HTML</button>
+          </div>
+          <div style={{background:C.pp+"15",borderRadius:12,padding:20,marginTop:24,border:`1px solid ${C.pp}33`}}>
+            <p style={{fontFamily:"'Libre Baskerville',serif",color:C.tx,fontSize:14,lineHeight:1.7,margin:0}}><strong style={{color:C.pl}}>A note on praxis:</strong> This document is a living tool. In the spirit of Freire's praxis, use the CARE framework to pilot, gather student feedback, and iteratively redesign.</p>
+          </div>
+        </div>)}
+      </div>
+
+      <div style={{display:"flex",justifyContent:"space-between",gap:12}}>
+        {step>0&&<button onClick={()=>setStep(step-1)} style={bs}>← Previous</button>}
+        <div style={{flex:1}} />
+        {step<ws.length-1&&<button onClick={()=>canGo()&&setStep(step+1)} style={{...bp,opacity:canGo()?1:0.5,cursor:canGo()?"pointer":"not-allowed"}}>Next Step →</button>}
+      </div>
+    </div>
+  );
+}
+
+// ---- Main App ----
+function App() {
+  const [user,setUser]=useState(null);
+  const [tab,setTab]=useState("home");
+  const [eFw,setEFw]=useState("CRAFT");
+  const [oEx,setOEx]=useState(null);
+  const [fP,setFP]=useState(null);
+  const [tpl,setTpl]=useState(null);
+
+  const filtered=fP?examples.filter(e=>e.principles.includes(fP)):examples;
+  const useTemplate=(ex)=>{setTpl(ex);setTab("designer")};
+
+  if(!user) return <AuthScreen onLogin={setUser} />;
+
+  const tabs=[{id:"home",label:"Home",icon:"🏠"},{id:"principles",label:"Principles",icon:"💡"},{id:"frameworks",label:"Frameworks",icon:"📐"},{id:"examples",label:"Examples",icon:"📚",count:12},{id:"designer",label:"Designer",icon:"✏️"},{id:"compare",label:"Compare",icon:"⚖️"}];
+
+  return (
+    <div style={{background:C.bg,minHeight:"100vh",color:C.tx}}>
+      {/* HEADER */}
+      <header style={{background:`linear-gradient(180deg,${C.sf} 0%,${C.bg} 100%)`,borderBottom:`1px solid ${C.sl}`,padding:"18px 24px 14px",position:"sticky",top:0,zIndex:100,backdropFilter:"blur(20px)"}}>
+        <div style={{maxWidth:1040,margin:"0 auto"}}>
+          <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12,flexWrap:"wrap",gap:8}}>
+            <div style={{display:"flex",alignItems:"center",gap:12}}>
+              <div style={{width:36,height:36,borderRadius:10,background:`linear-gradient(135deg,${C.tl},${C.am})`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:18}}>✦</div>
+              <div>
+                <h1 style={{fontFamily:"'Libre Baskerville',serif",fontSize:17,margin:0,color:C.cr,fontWeight:700}}>Freirean Assessment Designer</h1>
+                <p style={{fontSize:11,margin:0,color:C.tm}}>Dr. Rohan Jowallah \u00B7 AI, Pedagogy and Inclusion (2025)</p>
+              </div>
+            </div>
+            <div style={{display:"flex",alignItems:"center",gap:12}}>
+              <span style={{fontSize:13,color:C.tm}}>{user.name}</span>
+              <button onClick={()=>setUser(null)} style={{background:"none",border:`1px solid ${C.sl}`,color:C.tm,padding:"6px 14px",borderRadius:8,fontSize:12,cursor:"pointer"}}>Sign Out</button>
+            </div>
+          </div>
+          <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+            {tabs.map(t=>(
+              <button key={t.id} onClick={()=>{setTab(t.id);if(t.id==="designer")setTpl(null)}} style={{background:tab===t.id?C.tl:"transparent",color:tab===t.id?C.cr:C.tm,border:"1px solid "+(tab===t.id?C.tl:C.sl),padding:"9px 16px",borderRadius:8,cursor:"pointer",fontSize:13,fontWeight:tab===t.id?700:400,transition:"all 0.3s",display:"flex",alignItems:"center",gap:5}}>
+                <span style={{fontSize:14}}>{t.icon}</span>{t.label}
+                {t.count!==undefined&&<span style={{background:C.am,color:C.bg,fontSize:10,fontWeight:700,borderRadius:10,padding:"1px 6px"}}>{t.count}</span>}
+              </button>
+            ))}
+          </div>
+        </div>
+      </header>
+
+      <main style={{maxWidth:1040,margin:"0 auto",padding:"32px 24px 80px"}}>
+
+        {/* HOME */}
+        {tab==="home"&&(
+          <div className="fade-in">
+            <div style={{background:`linear-gradient(135deg,${C.tl}15,${C.pp}15)`,borderRadius:20,padding:"44px 36px",marginBottom:40,border:`1px solid ${C.sl}`,position:"relative",overflow:"hidden"}}>
+              <div style={{position:"absolute",top:-40,right:-40,fontSize:200,opacity:0.04,fontFamily:"'Libre Baskerville',serif"}}>F</div>
+              <p style={{fontSize:13,color:C.am,fontWeight:700,letterSpacing:2,marginBottom:16}}>ARTS & HUMANITIES \u00B7 HIGHER EDUCATION \u00B7 AI INTEGRATION</p>
+              <h2 style={{fontFamily:"'Libre Baskerville',serif",fontSize:28,color:C.cr,margin:"0 0 20px",lineHeight:1.3}}>Assessment as a Practice of Freedom</h2>
+              <p style={{fontFamily:"'Libre Baskerville',serif",fontSize:16,color:C.tx,lineHeight:1.8,maxWidth:640,marginBottom:24}}>Welcome, <strong style={{color:C.tb}}>{user.name}</strong>. This platform offers twelve assessment examples plus a powerful <strong style={{color:C.al}}>Assignment Designer</strong> \u2014 all grounded in <strong style={{color:C.tb}}>Freirean liberation pedagogy</strong>.</p>
+              <p style={{fontFamily:"'Libre Baskerville',serif",fontSize:15,color:C.tm,lineHeight:1.8,fontStyle:"italic",borderLeft:`3px solid ${C.am}`,paddingLeft:16}}>\"Education either functions as an instrument which is used to facilitate integration of the younger generation into the logic of the present system and bring about conformity or it becomes the practice of freedom.\" \u2014 Paulo Freire</p>
+              <button onClick={()=>setTab("designer")} style={{...bp,marginTop:24,fontSize:16,padding:"14px 32px"}}>Start Designing an Assignment \u2192</button>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))",gap:16,marginBottom:40}}>
+              {[{n:"12",l:"Assessment Examples",s:"Across A&H disciplines",c:()=>setTab("examples")},{n:"3",l:"Frameworks",s:"CRAFT \u00B7 ACRE \u00B7 CARE",c:()=>setTab("frameworks")},{n:"5",l:"Freirean Principles",s:"Embedded in every example",c:()=>setTab("principles")},{n:"✏️",l:"Assignment Designer",s:"Build & download your own",c:()=>setTab("designer")}].map((s,i)=>(
+                <button key={i} onClick={s.c} style={{background:C.sf,borderRadius:14,padding:"24px 20px",textAlign:"center",border:`1px solid ${C.sl}`,cursor:"pointer",transition:"all 0.2s"}}>
+                  <div style={{fontFamily:"'Libre Baskerville',serif",fontSize:36,color:C.tb,fontWeight:700}}>{s.n}</div>
+                  <div style={{fontSize:14,color:C.cr,fontWeight:600,marginTop:4}}>{s.l}</div>
+                  <div style={{fontSize:12,color:C.tm,marginTop:2}}>{s.s}</div>
+                </button>
+              ))}
+            </div>
+            <div style={{background:C.sf,borderRadius:16,padding:28,border:`1px solid ${C.sl}`}}>
+              <h3 style={{fontFamily:"'Libre Baskerville',serif",color:C.al,fontSize:18,margin:"0 0 12px"}}>The Key Distinction</h3>
+              <p style={{fontFamily:"'Libre Baskerville',serif",color:C.tx,fontSize:15,lineHeight:1.75,margin:"0 0 16px"}}>Every AI interaction in assessment should be designed to <strong style={{color:C.tb}}>provoke inquiry, not to resolve it</strong>. The distinction is between AI as a <em style={{color:C.ac}}>depositor</em> of knowledge and AI as a <em style={{color:C.tb}}>provocateur</em> of critical thought.</p>
+              <p style={{color:C.tm,fontSize:13,margin:0,fontStyle:"italic"}}> \u2014 Dr. Rohan Jowallah (2025), AI, Pedagogy and Inclusion: Shaping Pedagogy in a Changing World</p>
+            </div>
+          </div>
+        )}
+
+        {/* PRINCIPLES */}
+        {tab==="principles"&&(
+          <div className="fade-in">
+            <h2 style={{fontFamily:"'Libre Baskerville',serif",fontSize:26,color:C.cr,margin:"0 0 8px"}}>Freirean Principles for AI-Enhanced Assessment</h2>
+            <p style={{fontSize:13,color:C.tm,marginBottom:32,letterSpacing:0.5}}>FROM JOWALLAH (2025) \u00B7 GROUNDED IN FREIRE'S PEDAGOGY OF THE OPPRESSED</p>
+            <p style={{fontFamily:"'Libre Baskerville',serif",color:C.tx,fontSize:15,lineHeight:1.75,marginBottom:32,maxWidth:720}}>Each principle shapes <em>how</em> AI is used in assessment. The distinction is between AI as a <strong style={{color:C.ac}}>depositor</strong> and AI as a <strong style={{color:C.tb}}>provocateur</strong>.</p>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))",gap:20}}>
+              {[{name:"Conscientization",desc:"Assessment invites students to develop critical awareness \u2014 including awareness of AI's embedded biases.",icon:"💡"},{name:"Dialogue",desc:"AI must function as a dialogue partner \u2014 provoking questions and challenging assumptions \u2014 rather than an oracle.",icon:"🗣️"},{name:"Praxis",desc:"Assessment requires students to unite reflection with action. AI amplifies praxis by enabling broader reach.",icon:"🔄"},{name:"Problem-Posing",desc:"AI should help generate and refine questions \u2014 not supply ready-made answers.",icon:"❓"},{name:"Humanisation",desc:"AI must complement, never replace, the human relationships at the heart of learning.",icon:"🤝"}].map((p,i)=>(
+                <div key={i} style={{background:C.sf,borderRadius:16,padding:24,border:`1px solid ${pColors[p.name]}33`,position:"relative",overflow:"hidden"}}>
+                  <div style={{position:"absolute",top:-20,right:-10,fontSize:80,opacity:0.06}}>{p.icon}</div>
+                  <div style={{width:40,height:4,borderRadius:2,background:pColors[p.name],marginBottom:16}} />
+                  <h3 style={{fontFamily:"'Libre Baskerville',serif",color:pColors[p.name],fontSize:20,margin:"0 0 12px"}}>{p.name}</h3>
+                  <p style={{color:C.tx,fontSize:14,lineHeight:1.7,margin:0}}>{p.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* FRAMEWORKS */}
+        {tab==="frameworks"&&(
+          <div className="fade-in">
+            <h2 style={{fontFamily:"'Libre Baskerville',serif",fontSize:26,color:C.cr,margin:"0 0 8px"}}>Jowallah's Frameworks for Critical AI Integration</h2>
+            <p style={{fontSize:13,color:C.tm,marginBottom:32,letterSpacing:0.5}}>CRAFT \u00B7 ACRE \u00B7 CARE \u2014 BY DR. ROHAN JOWALLAH (2025)</p>
+            {Object.entries(frameworks).map(([key,fw])=>(
+              <div key={key} style={{background:C.sf,border:`1px solid ${C.sl}`,borderRadius:16,overflow:"hidden",marginBottom:20,transition:"all 0.3s"}}>
+                <button onClick={()=>setEFw(eFw===key?null:key)} style={{width:"100%",background:"none",border:"none",cursor:"pointer",padding:"24px 28px",display:"flex",alignItems:"center",justifyContent:"space-between",textAlign:"left"}}>
+                  <div>
+                    <h3 style={{fontFamily:"'Libre Baskerville',serif",color:C.cr,fontSize:22,margin:0}}>{fw.title}</h3>
+                    <p style={{color:C.tm,fontSize:14,margin:"4px 0 0"}}>{fw.subtitle}</p>
+                  </div>
+                  <span style={{color:C.tb,fontSize:24,transition:"transform 0.3s",transform:eFw===key?"rotate(180deg)":"rotate(0)"}}>▼</span>
+                </button>
+                {eFw===key&&(
+                  <div style={{padding:"0 28px 28px"}}>
+                    <p style={{fontFamily:"'Libre Baskerville',serif",color:C.tx,fontSize:15,lineHeight:1.7,marginBottom:24,fontStyle:"italic",borderLeft:`3px solid ${C.am}`,paddingLeft:16}}>{fw.description}</p>
+                    {fw.items.map((item,i)=>(
+                      <div key={i} style={{display:"flex",gap:20,marginBottom:16,padding:20,background:C.bg+"88",borderRadius:12,border:`1px solid ${C.sl}`}}>
+                        <div style={{width:48,height:48,minWidth:48,borderRadius:12,background:`linear-gradient(135deg,${C.tl},${C.tb})`,display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"'Libre Baskerville',serif",fontSize:22,fontWeight:700,color:C.cr}}>{item.letter}</div>
+                        <div style={{flex:1}}>
+                          <h4 style={{color:C.al,fontSize:16,fontWeight:700,margin:"0 0 6px"}}>{item.name}</h4>
+                          <p style={{color:C.tx,fontSize:14,lineHeight:1.6,margin:"0 0 8px"}}>{item.purpose||item.action||item.question}</p>
+                          {item.example&&<div style={{background:C.sl,padding:"10px 14px",borderRadius:8,marginBottom:8}}><p style={{fontFamily:"'DM Mono',monospace",color:C.tb,fontSize:13,margin:0,fontStyle:"italic"}}>{item.example}</p></div>}
+                          {item.freirean&&<p style={{fontFamily:"'Libre Baskerville',serif",color:C.tm,fontSize:13,margin:0,fontStyle:"italic"}}>↳ {item.freirean}</p>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* EXAMPLES */}
+        {tab==="examples"&&(
+          <div className="fade-in">
+            <h2 style={{fontFamily:"'Libre Baskerville',serif",fontSize:26,color:C.cr,margin:"0 0 8px"}}>12 Assessment Examples with AI Integration</h2>
+            <p style={{fontSize:13,color:C.tm,marginBottom:24,letterSpacing:0.5}}>CLICK ANY EXAMPLE TO EXPAND \u00B7 USE AS TEMPLATE IN THE DESIGNER</p>
+            <div style={{display:"flex",flexWrap:"wrap",gap:8,marginBottom:24}}>
+              <button onClick={()=>setFP(null)} style={{background:!fP?C.tl:"transparent",color:!fP?C.cr:C.tm,border:`1px solid ${!fP?C.tl:C.sl}`,padding:"6px 14px",borderRadius:20,fontSize:12,cursor:"pointer",fontWeight:600}}>All ({examples.length})</button>
+              {Object.entries(pColors).map(([name,color])=>(
+                <button key={name} onClick={()=>setFP(fP===name?null:name)} style={{background:fP===name?color+"33":"transparent",color:fP===name?color:C.tm,border:`1px solid ${fP===name?color:C.sl}`,padding:"6px 14px",borderRadius:20,fontSize:12,cursor:"pointer",fontWeight:600}}>{name} ({examples.filter(e=>e.principles.includes(name)).length})</button>
+              ))}
+            </div>
+            {filtered.map(ex=>(
+              <div key={ex.id} style={{background:C.sf,borderRadius:16,overflow:"hidden",border:oEx===ex.id?`2px solid ${C.tl}`:`1px solid ${C.sl}`,transition:"all 0.3s",marginBottom:16}}>
+                <button onClick={()=>setOEx(oEx===ex.id?null:ex.id)} style={{width:"100%",background:"none",border:"none",cursor:"pointer",padding:"20px 24px",display:"flex",alignItems:"center",gap:16,textAlign:"left"}}>
+                  <span style={{fontSize:32}}>{ex.icon}</span>
+                  <div style={{flex:1}}>
+                    <div style={{color:C.tm,fontSize:12,fontWeight:600,letterSpacing:1.5,marginBottom:4}}>EXAMPLE {ex.id} \u2014 {ex.discipline.toUpperCase()}</div>
+                    <h3 style={{fontFamily:"'Libre Baskerville',serif",color:C.cr,fontSize:18,margin:0}}>{ex.title}</h3>
+                  </div>
+                  <span style={{color:C.tb,fontSize:20,transition:"transform 0.3s",transform:oEx===ex.id?"rotate(180deg)":"rotate(0)"}}>▼</span>
+                </button>
+                {oEx===ex.id&&(
+                  <div style={{padding:"0 24px 24px"}}>
+                    <div style={{display:"flex",flexWrap:"wrap",gap:8,marginBottom:20}}>
+                      {ex.principles.map(p=><span key={p} style={{background:(pColors[p]||C.tl)+"22",color:pColors[p]||C.tl,border:"1px solid "+(pColors[p]||C.tl)+"44",padding:"3px 12px",borderRadius:20,fontSize:12,fontWeight:600}}>{p}</span>)}
+                    </div>
+                    <div style={{marginBottom:14,padding:"14px 18px",borderRadius:10,borderLeft:`4px solid ${C.tl}`,background:C.bg+"66"}}><div style={{color:C.tl,fontSize:12,fontWeight:700,letterSpacing:0.8,marginBottom:6}}>DESCRIPTION</div><p style={{fontFamily:"'Libre Baskerville',serif",color:C.tx,fontSize:14,lineHeight:1.7,margin:0}}>{ex.description}</p></div>
+                    <div style={{marginBottom:14,padding:"14px 18px",borderRadius:10,borderLeft:`4px solid ${C.am}`,background:C.bg+"66"}}><div style={{color:C.am,fontSize:12,fontWeight:700,letterSpacing:0.8,marginBottom:6}}>ASSESSMENT DESIGN</div><p style={{fontFamily:"'Libre Baskerville',serif",color:C.tx,fontSize:14,lineHeight:1.7,margin:0}}>{ex.assessment}</p></div>
+                    <div style={{marginBottom:14,padding:"14px 18px",borderRadius:10,borderLeft:`4px solid ${C.pl}`,background:C.pp+"18"}}><div style={{color:C.pl,fontSize:12,fontWeight:700,letterSpacing:0.8,marginBottom:6}}>AI INTEGRATION (FREIREAN LENS)</div><p style={{fontFamily:"'Libre Baskerville',serif",color:C.tx,fontSize:14,lineHeight:1.7,margin:0}}>{ex.ai}</p></div>
+                    <button onClick={()=>useTemplate(ex)} style={{...bp,marginTop:8,fontSize:13,padding:"10px 20px",background:`linear-gradient(135deg,${C.pp},${C.pl})`}}>Use as Template in Designer \u2192</button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* DESIGNER */}
+        {tab==="designer"&&<Designer user={user} template={tpl} onBack={()=>setTab("home")} />}
+
+        {/* COMPARE */}
+        {tab==="compare"&&(
+          <div className="fade-in">
+            <h2 style={{fontFamily:"'Libre Baskerville',serif",fontSize:26,color:C.cr,margin:"0 0 8px"}}>Banking Model vs. Problem-Posing AI</h2>
+            <p style={{fontSize:13,color:C.tm,marginBottom:12}}>HOW THE SAME AI TOOL CAN SERVE OPPRESSION OR LIBERATION</p>
+            <p style={{fontFamily:"'Libre Baskerville',serif",color:C.tx,fontSize:15,lineHeight:1.75,marginBottom:32,maxWidth:720}}>AI is never neutral. The same tool can function as a <strong style={{color:C.ac}}>banking machine</strong> or a <strong style={{color:C.tb}}>problem-posing partner</strong>.</p>
+            <div style={{overflowX:"auto"}}>
+              <div style={{minWidth:700}}>
+                <div style={{display:"grid",gridTemplateColumns:"140px 1fr 1fr",gap:2,marginBottom:2}}>
+                  <div style={{background:C.sl,padding:"14px 16px",borderRadius:"12px 0 0 0"}}><span style={{color:C.tm,fontSize:13,fontWeight:700}}>ASPECT</span></div>
+                  <div style={{background:C.ac+"22",padding:"14px 16px"}}><span style={{color:C.ac,fontSize:13,fontWeight:700}}>BANKING MODEL</span></div>
+                  <div style={{background:C.tl+"22",padding:"14px 16px",borderRadius:"0 12px 0 0"}}><span style={{color:C.tb,fontSize:13,fontWeight:700}}>PROBLEM-POSING</span></div>
+                </div>
+                {[{a:"Philosophy",b:"Efficiency, automation, content delivery.",p:"Empowerment, critical consciousness, social justice."},{a:"Student Role",b:"Passive recipient, consumer.",p:"Active co-investigator, critical evaluator."},{a:"AI Function",b:"Answer machine, automated grader.",p:"Dialogue partner, bias-revealing mirror."},{a:"Knowledge",b:"Deposited, memorised, decontextualised.",p:"Co-constructed through dialogue and praxis."},{a:"Ethics",b:"Perceived neutral; risks perpetuating bias.",p:"Actively addresses bias, promotes data justice."},{a:"Assessment",b:"Standardised, AI-graded, plagiarism-focused.",p:"Co-designed rubrics, AI transparency reports, reflective."},{a:"Outcome",b:"Conformity, dependence, skill commodification.",p:"Critical consciousness, AI literacy, empowerment."}].map((r,i,arr)=>(
+                  <div key={i} style={{display:"grid",gridTemplateColumns:"140px 1fr 1fr",gap:2,marginBottom:2}}>
+                    <div style={{background:C.sl,padding:"12px 16px",borderRadius:i===arr.length-1?"0 0 0 12px":0}}><span style={{color:C.al,fontSize:13,fontWeight:600}}>{r.a}</span></div>
+                    <div style={{background:C.bg,padding:"12px 16px"}}><span style={{color:C.tm,fontSize:13,lineHeight:1.6}}>{r.b}</span></div>
+                    <div style={{background:C.bg,padding:"12px 16px",borderRadius:i===arr.length-1?"0 0 12px 0":0}}><span style={{color:C.tx,fontSize:13,lineHeight:1.6}}>{r.p}</span></div>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div style={{background:C.pp+"18",borderRadius:16,padding:28,border:`1px solid ${C.pp}33`,marginTop:32}}>
+              <h3 style={{fontFamily:"'Libre Baskerville',serif",color:C.pl,fontSize:18,margin:"0 0 12px"}}>AI Transparency as Assessment Practice</h3>
+              <p style={{fontFamily:"'Libre Baskerville',serif",color:C.tx,fontSize:14,lineHeight:1.75,margin:0}}>A consistent element across all twelve examples is the requirement that students <strong>document, reflect upon, and submit evidence</strong> of their AI interactions. This is not surveillance \u2014 it is conscientization.</p>
+            </div>
+          </div>
+        )}
+      </main>
+
+      <footer style={{borderTop:`1px solid ${C.sl}`,padding:"24px",textAlign:"center",background:C.sf}}>
+        <p style={{fontSize:13,color:C.tm,margin:"0 0 4px"}}><strong style={{color:C.cr}}>Dr. Rohan Jowallah</strong> \u00B7 University of Sheffield alumnus</p>
+        <p style={{fontSize:12,color:C.tm,margin:"0 0 4px"}}>Jowallah, R. (2025). <em>AI, Pedagogy and Inclusion: Shaping Pedagogy in a Changing World</em></p>
+        <p style={{fontSize:11,color:C.tm,margin:0}}>CC BY-NC-SA 4.0 \u00B7 CRAFT, ACRE & CARE Frameworks</p>
+      </footer>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
