@@ -168,17 +168,36 @@ const bp={background:`linear-gradient(135deg,${C.tl},${C.tb})`,color:C.cr,border
 const bs={background:"transparent",color:C.tb,border:`1px solid ${C.tl}`,padding:"12px 28px",borderRadius:10,fontSize:15,fontWeight:600,cursor:"pointer",fontFamily:"'DM Sans',sans-serif",transition:"all 0.3s"};
 
 // ---- Auth ----
+const ADMIN={email:"admin@freirean.edu",password:"Freire2025!",name:"Dr. Rohan Jowallah",institution:"Freirean Institute",role:"administrator",isAdmin:true};
+function getUsers(){try{return JSON.parse(localStorage.getItem("fad_users")||"[]")}catch(e){return[]}}
+function saveUsers(u){localStorage.setItem("fad_users",JSON.stringify(u))}
+
 function AuthScreen({onLogin}) {
   const [isLogin,setIsLogin]=useState(true);
   const [form,setForm]=useState({name:"",email:"",password:"",institution:"",role:""});
   const [error,setError]=useState("");
+  const [success,setSuccess]=useState("");
   const handleSubmit=(e)=>{
-    e.preventDefault();setError("");
+    e.preventDefault();setError("");setSuccess("");
     if(!form.email||!form.password){setError("Please fill in all required fields.");return}
     if(!isLogin&&!form.name){setError("Please enter your full name.");return}
     if(!form.email.includes("@")){setError("Please enter a valid email address.");return}
     if(form.password.length<6){setError("Password must be at least 6 characters.");return}
-    onLogin({name:form.name||form.email.split("@")[0],email:form.email,institution:form.institution,role:form.role});
+    if(isLogin){
+      if(form.email===ADMIN.email&&form.password===ADMIN.password){onLogin({name:ADMIN.name,email:ADMIN.email,institution:ADMIN.institution,role:ADMIN.role,isAdmin:true});return}
+      const users=getUsers();const found=users.find(u=>u.email===form.email);
+      if(!found){setError("No account found with that email. Please register first.");return}
+      if(found.password!==form.password){setError("Incorrect password. Please try again.");return}
+      onLogin({name:found.name,email:found.email,institution:found.institution,role:found.role,isAdmin:false});
+    } else {
+      const users=getUsers();
+      if(form.email===ADMIN.email){setError("This email is reserved for admin use.");return}
+      if(users.find(u=>u.email===form.email)){setError("An account with this email already exists. Please sign in.");return}
+      users.push({name:form.name,email:form.email,password:form.password,institution:form.institution,role:form.role});
+      saveUsers(users);
+      setSuccess("Account created successfully! You can now sign in.");
+      setIsLogin(true);setForm({...form,name:"",institution:"",role:""});
+    }
   };
   return (
     <div style={{background:C.bg,minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
@@ -221,6 +240,7 @@ function AuthScreen({onLogin}) {
             <label style={lSt}>Password *</label>
             <input style={iSt} type="password" value={form.password} onChange={e=>setForm({...form,password:e.target.value})} placeholder="Min. 6 characters" />
             {error&&<div style={{marginTop:16,padding:"10px 14px",borderRadius:8,background:C.ac+"22",border:`1px solid ${C.ac}44`,color:C.ac,fontSize:13}}>{error}</div>}
+            {success&&<div style={{marginTop:16,padding:"10px 14px",borderRadius:8,background:C.gn+"22",border:`1px solid ${C.gn}44`,color:C.gn,fontSize:13}}>{success}</div>}
             <button type="submit" style={{...bp,width:"100%",marginTop:24,padding:"14px 0"}}>{isLogin?"Sign In":"Create Account"}</button>
           </form>
           <p style={{fontSize:12,color:C.tm,textAlign:"center",margin:"20px 0 0",lineHeight:1.6}}>{isLogin?"New here? Click Register above.":"Join a community of educators committed to liberation pedagogy."}</p>
@@ -489,7 +509,7 @@ function App() {
               </div>
             </div>
             <div style={{display:"flex",alignItems:"center",gap:12}}>
-              <span style={{fontSize:13,color:C.tm}}>{user.name}</span>
+              <span style={{fontSize:13,color:C.tm}}>{user.name}</span>{user.isAdmin&&<span style={{fontSize:10,fontWeight:700,color:C.am,background:C.am+"22",border:`1px solid ${C.am}44`,padding:"2px 8px",borderRadius:6}}>ADMIN</span>}
               <button onClick={()=>setUser(null)} style={{background:"none",border:`1px solid ${C.sl}`,color:C.tm,padding:"6px 14px",borderRadius:8,fontSize:12,cursor:"pointer"}}>Sign Out</button>
             </div>
           </div>
